@@ -1,0 +1,94 @@
+"""현재 셸에서 사용할 수 있는 도구를 읽기 전용으로 확인한다."""
+
+import importlib.util
+import os
+import platform
+import re
+import shutil
+import subprocess
+import sys
+from collections.abc import Sequence
+
+
+def _probe(argv: Sequence[str], pattern: str) -> str | None:
+    executable = shutil.which(argv[0])
+    if not executable:
+        return None
+    try:
+        proc = subprocess.run(
+            [executable, *argv[1:]],
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=8,
+            check=False,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    match = re.search(pattern, proc.stdout, re.IGNORECASE | re.MULTILINE)
+    return match.group(0).strip() if match and proc.returncode == 0 else None
+
+
+def inspect_tools() -> tuple[dict[str, str], dict[str, str]]:
+    version = r"\b\d+\.\d+(?:\.\d+)?\b"
+    probes: dict[str, tuple[list[str], str]] = {
+        "pip": ([sys.executable, "-m", "pip", "--version"], version),
+        "uv": (["uv", "--version"], version),
+        "rustc": (["rustc", "--version"], version),
+        "cargo": (["cargo", "--version"], version),
+        "maturin": (["maturin", "--version"], version),
+        "go": (["go", "version"], r"go\d+\.\d+(?:\.\d+)?"),
+        "CGO_ENABLED": (["go", "env", "CGO_ENABLED"], r"^[01]$"),
+        "gcc": (["gcc", "--version"], version),
+        "cmake": (["cmake", "--version"], version),
+        "ninja": (["ninja", "--version"], version),
+        "cl": (["cl", "/?"], r"(?:Microsoft|마이크로소프트)"),
+        "MSVC linker": (["link", "/?"], r"(?:Microsoft|마이크로소프트)"),
+        "codex": (["codex", "--version"], version),
+        "codex app-server": (["codex", "app-server", "--help"], r"^Usage:[ \t]+codex app-server\b"),
+        "codex login": (["codex", "login", "status"], r"^Logged in(?=$|[ \t]+(?:using|with)\b)"),
+    }
+    available = {name: _probe(argv, pattern) for name, (argv, pattern) in probes.items()}
+    for name in ("PySide6", "nanobind"):
+        available[name] = "installed" if importlib.util.find_spec(name) else None
+    is_win64 = os.name == "nt" and platform.machine().lower() in {"x86_64", "amd64"}
+    py312 = sys.version_info[:2] == (3, 12)
+    core_ready = py312 and bool(available["pip"] or available["uv"])
+    checks = {
+        "Windows x64": is_win64,
+        "Core tools": core_ready,
+        "UI tools": core_ready and bool(available["PySide6"]),
+        "Codex CLI/auth": all(available[k] for k in ("codex", "codex app-server", "codex login")),
+        "Rust tools (Windows)": is_win64
+        and all(available[k] for k in ("rustc", "cargo", "maturin", "MSVC linker")),
+        "Go tools (Windows)": is_win64
+        and bool(available["go"] and available["gcc"])
+        and available["CGO_ENABLED"] == "1",
+        "C++ tools (Windows)": is_win64
+        and bool(
+            available["cmake"]
+            and available["nanobind"]
+            and (
+                available["cl"] or (available["ninja"] and available["gcc"] and shutil.which("g++"))
+            )
+        ),
+    }
+    tools = {
+        "python": platform.python_version(),
+        "host": f"{platform.system()} {platform.machine()}",
+    }
+    tools.update({name: value or "unavailable" for name, value in available.items()})
+    capabilities = {name: "READY" if ok else "BLOCKED" for name, ok in checks.items()}
+    for name in ("Zig", "Nim", "Mojo", "Julia", "WHOLE_PROJECT"):
+        capabilities[name] = "UNSUPPORTED"
+    return tools, capabilities
+
+
+def display() -> None:
+    tools, capabilities = inspect_tools()
+    for name, value in {**tools, **capabilities}.items():
+        print(f"{name:24s} {value}")
+    print("도구 상태는 현재 셸 기준입니다. backend 빌드와 실제 후보 측정은 후속 단계입니다.")

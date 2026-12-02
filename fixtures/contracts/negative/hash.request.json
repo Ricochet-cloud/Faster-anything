@@ -1,0 +1,79 @@
+{
+  "protocol_version": "0.1.0",
+  "request_id": "static",
+  "job_id": "fixture-floor",
+  "optimization_mode": "HYBRID_FUNCTION",
+  "requested_scope": "sum_half_floor",
+  "candidate_id": "candidate-a",
+  "comparison_targets": null,
+  "target_set_sha256": null,
+  "source_manifest_sha256": "7f0273a28d05b08b9c32bc8bf094b878f6218cccb8a1eaeb481758fbd31e6ea5",
+  "semantic_contract_sha256": "cfd09c2af08f1ec503438a5e2fe03f6fd1386739e81bc539a1d84c445269b887",
+  "test_plan_sha256": null,
+  "benchmark_plan_sha256": null,
+  "payload": {
+    "source_manifest": {
+      "files": [
+        {
+          "path": "baseline/main.py",
+          "sha256": "21bd30e9af9161c997b9471a97047b251b99cc21d184ee4bcb9f79e0255fea97"
+        }
+      ]
+    },
+    "semantic_contract": {
+      "contract_id": "floor-half",
+      "input_domain": {
+        "xs": "list[int]",
+        "max_length": 4096
+      },
+      "observable_behavior": [
+        "return_sum_of_floors"
+      ],
+      "integer_range": [
+        -100,
+        100
+      ],
+      "intermediate_overflow": "Use Python integer arithmetic without truncation.",
+      "float_abs_tol": 0.0,
+      "float_rel_tol": 0.0,
+      "nonfinite_policy": "Nonfinite numbers are outside the integer input domain.",
+      "bool_int_policy": "Exclude booleans from the integer input domain.",
+      "bytes_str_policy": "Both bytes and strings are outside the input domain.",
+      "exception_policy": "Compare exception types when the baseline raises.",
+      "mutation_policy": "Leave the input list unchanged.",
+      "alias_policy": "Preserve the caller's list and return an integer."
+    },
+    "artifact": {
+      "candidate_id": "candidate-a",
+      "candidate_manifest": {
+        "files": [
+          {
+            "path": "candidate-a/wrapper.txt",
+            "sha256": "4539fdc25c8ce48ac008818aa703ebb7a85ed805004c750df48655ac9b258b71"
+          },
+          {
+            "path": "candidate-a/build.txt",
+            "sha256": "f75d8cb24f70673eeac900fa075f48318b68138589bebec4a7643b2bad600d83"
+          },
+          {
+            "path": "candidate-a/binary.txt",
+            "sha256": "257f9a533d99f85c02ad68a4b3796b05c9dade720e33921275896b009504a6bc"
+          }
+        ]
+      },
+      "wrapper": {
+        "path": "candidate-a/wrapper.txt",
+        "sha256": "4539fdc25c8ce48ac008818aa703ebb7a85ed805004c750df48655ac9b258b71"
+      },
+      "build": {
+        "path": "candidate-a/build.txt",
+        "sha256": "f75d8cb24f70673eeac900fa075f48318b68138589bebec4a7643b2bad600d83"
+      },
+      "binary": {
+        "path": "candidate-a/binary.txt",
+        "sha256": "257f9a533d99f85c02ad68a4b3796b05c9dade720e33921275896b009504a6bc"
+      }
+    }
+  },
+  "request_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+}

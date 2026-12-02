@@ -1,0 +1,25 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "executed": {
+      "title": "Executed",
+      "type": "boolean"
+    },
+    "obligation_id": {
+      "minLength": 1,
+      "title": "Obligation Id",
+      "type": "string"
+    },
+    "passed": {
+      "title": "Passed",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "obligation_id",
+    "executed",
+    "passed"
+  ],
+  "title": "ObligationResult",
+  "type": "object"
+}

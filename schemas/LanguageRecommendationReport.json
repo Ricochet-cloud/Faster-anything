@@ -1,0 +1,41 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "job_id": {
+      "minLength": 1,
+      "title": "Job Id",
+      "type": "string"
+    },
+    "rationale": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "propertyNames": {
+        "minLength": 1
+      },
+      "title": "Rationale",
+      "type": "object"
+    },
+    "recommendations": {
+      "additionalProperties": {
+        "items": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "propertyNames": {
+        "minLength": 1
+      },
+      "title": "Recommendations",
+      "type": "object"
+    }
+  },
+  "required": [
+    "job_id",
+    "recommendations",
+    "rationale"
+  ],
+  "title": "LanguageRecommendationReport",
+  "type": "object"
+}

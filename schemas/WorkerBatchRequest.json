@@ -1,0 +1,90 @@
+{
+  "$defs": {
+    "JsonValue": {},
+    "WorkerItem": {
+      "additionalProperties": false,
+      "properties": {
+        "args": {
+          "items": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "title": "Args",
+          "type": "array"
+        },
+        "kwargs": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "title": "Kwargs",
+          "type": "object"
+        }
+      },
+      "title": "WorkerItem",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "cancel_token": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Cancel Token"
+    },
+    "cwd": {
+      "default": ".",
+      "title": "Cwd",
+      "type": "string"
+    },
+    "env": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Env",
+      "type": "object"
+    },
+    "function": {
+      "pattern": "^[A-Za-z_]\\w*$",
+      "title": "Function",
+      "type": "string"
+    },
+    "items": {
+      "items": {
+        "$ref": "#/$defs/WorkerItem"
+      },
+      "minItems": 1,
+      "title": "Items",
+      "type": "array"
+    },
+    "module_path": {
+      "title": "Module Path",
+      "type": "string"
+    },
+    "output_limit_bytes": {
+      "default": 1048576,
+      "maximum": 67108864,
+      "minimum": 1,
+      "title": "Output Limit Bytes",
+      "type": "integer"
+    },
+    "timeout_ms": {
+      "default": 30000,
+      "exclusiveMinimum": 0,
+      "title": "Timeout Ms",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "module_path",
+    "function",
+    "items"
+  ],
+  "title": "WorkerBatchRequest",
+  "type": "object"
+}

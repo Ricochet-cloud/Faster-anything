@@ -1,0 +1,38 @@
+{
+  "protocol_version": "0.1.0",
+  "request_id": "static",
+  "job_id": "fixture-floor",
+  "optimization_mode": "HYBRID_FUNCTION",
+  "requested_scope": "sum_half_floor",
+  "candidate_id": "candidate-a",
+  "comparison_targets": null,
+  "target_set_sha256": null,
+  "source_manifest_sha256": "7f0273a28d05b08b9c32bc8bf094b878f6218cccb8a1eaeb481758fbd31e6ea5",
+  "semantic_contract_sha256": "cfd09c2af08f1ec503438a5e2fe03f6fd1386739e81bc539a1d84c445269b887",
+  "test_plan_sha256": null,
+  "benchmark_plan_sha256": null,
+  "payload": {
+    "artifact_sha256": "3c3e244f2c8879aae6c155cbd02d63e30523358a2155b83672b2cddd63e3afe7",
+    "required_checks_complete": true,
+    "blocking_diagnostics": [],
+    "obligations": [
+      {
+        "obligation_id": "negative-floor",
+        "description": "Check signed floor division"
+      }
+    ]
+  },
+  "request_sha256": "07f08f2171b0ca91c2ef3a56828274683314ccb2a6b78823df2ed9a61ece1151",
+  "module_id": "static",
+  "module_version": "0.1.0",
+  "fixture": true,
+  "status": "PASS",
+  "diagnostics": [],
+  "artifacts": [],
+  "elapsed_ms": 1,
+  "cache_info": {
+    "reused": false,
+    "original_evidence": [],
+    "original_run_at": null
+  }
+}

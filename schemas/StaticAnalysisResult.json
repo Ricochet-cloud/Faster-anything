@@ -1,0 +1,59 @@
+{
+  "$defs": {
+    "Obligation": {
+      "additionalProperties": false,
+      "properties": {
+        "description": {
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "obligation_id": {
+          "minLength": 1,
+          "title": "Obligation Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "obligation_id",
+        "description"
+      ],
+      "title": "Obligation",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "artifact_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Artifact Sha256",
+      "type": "string"
+    },
+    "blocking_diagnostics": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Blocking Diagnostics",
+      "type": "array"
+    },
+    "obligations": {
+      "items": {
+        "$ref": "#/$defs/Obligation"
+      },
+      "title": "Obligations",
+      "type": "array"
+    },
+    "required_checks_complete": {
+      "title": "Required Checks Complete",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "artifact_sha256",
+    "required_checks_complete",
+    "blocking_diagnostics",
+    "obligations"
+  ],
+  "title": "StaticAnalysisResult",
+  "type": "object"
+}

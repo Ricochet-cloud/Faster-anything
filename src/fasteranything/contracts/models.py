@@ -1,0 +1,269 @@
+from datetime import datetime
+from enum import StrEnum
+from typing import Annotated, Literal, Self
+
+from pydantic import (
+    AfterValidator, BaseModel, ConfigDict, Field, JsonValue, StrictBool, StrictFloat, StrictInt,
+    model_validator,
+)
+
+from .canonical import check_relative
+
+Identifier = Annotated[str, Field(min_length=1)]
+SHA256 = Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+RelativePath = Annotated[str, AfterValidator(check_relative)]
+Count = Annotated[StrictInt, Field(ge=0)]
+Positive = Annotated[StrictInt, Field(gt=0)]
+
+
+class Contract(BaseModel):
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+
+
+class OptimizationMode(StrEnum):
+    HYBRID_FUNCTION = "HYBRID_FUNCTION"
+    WHOLE_PROJECT = "WHOLE_PROJECT"
+
+
+class CheckStatus(StrEnum):
+    PASS = "PASS"
+    FAIL = "FAIL"
+    INDETERMINATE = "INDETERMINATE"
+    UNSUPPORTED = "UNSUPPORTED"
+    ERROR = "ERROR"
+
+
+class BenchmarkStatus(StrEnum):
+    COMPLETED = "COMPLETED"
+    INCONCLUSIVE = "INCONCLUSIVE"
+    UNSUPPORTED = "UNSUPPORTED"
+    ERROR = "ERROR"
+    CANCELLED = "CANCELLED"
+
+
+class Outcome(StrEnum):
+    IMPROVED = "IMPROVED"
+    BASELINE_RETAINED = "BASELINE_RETAINED"
+    NO_VALID_CANDIDATE = "NO_VALID_CANDIDATE"
+    INCONCLUSIVE = "INCONCLUSIVE"
+    BLOCKED = "BLOCKED"
+    ERROR = "ERROR"
+    CANCELLED = "CANCELLED"
+    INTERRUPTED = "INTERRUPTED"
+
+
+class Coverage(StrEnum):
+    FULL = "FULL"
+    PARTIAL = "PARTIAL"
+    UNSUPPORTED = "UNSUPPORTED"
+
+
+class Capability(StrEnum):
+    READY = "READY"
+    FIXTURE_ONLY = "FIXTURE_ONLY"
+    NOT_CONFIGURED = "NOT_CONFIGURED"
+    BLOCKED = "BLOCKED"
+
+
+class FileDigest(Contract):
+    path: RelativePath
+    sha256: SHA256
+
+
+class SourceSnapshot(Contract):
+    files: Annotated[list[FileDigest], Field(min_length=1)]
+
+    @model_validator(mode="after")
+    def unique_paths(self) -> Self:
+        paths = [entry.path.casefold() for entry in self.files]
+        if len(set(paths)) != len(paths):
+            raise ValueError("duplicate snapshot file")
+        return self
+
+
+class ProjectManifest(Contract):
+    project_id: Identifier
+    entrypoint: RelativePath
+    snapshot: SourceSnapshot
+
+
+class SemanticContract(Contract):
+    contract_id: Identifier
+    input_domain: dict[str, JsonValue]
+    observable_behavior: Annotated[list[Identifier], Field(min_length=1)]
+    integer_range: tuple[StrictInt | None, StrictInt | None]
+    intermediate_overflow: Identifier
+    float_abs_tol: Annotated[StrictInt | StrictFloat, Field(ge=0)]
+    float_rel_tol: Annotated[StrictInt | StrictFloat, Field(ge=0)]
+    nonfinite_policy: Identifier
+    bool_int_policy: Identifier
+    bytes_str_policy: Identifier
+    exception_policy: Identifier
+    mutation_policy: Identifier
+    alias_policy: Identifier
+
+    @model_validator(mode="after")
+    def ordered_integer_range(self) -> Self:
+        lower, upper = self.integer_range
+        if lower is not None and upper is not None and lower > upper:
+            raise ValueError("reversed integer bounds")
+        return self
+
+
+class ScenarioManifest(Contract):
+    plan_id: Identifier
+    scenarios: Annotated[list[Identifier], Field(min_length=1)]
+
+    @model_validator(mode="after")
+    def unique_scenarios(self) -> Self:
+        if len(set(self.scenarios)) != len(self.scenarios):
+            raise ValueError("duplicate scenario ID")
+        return self
+
+
+class OptimizationJob(Contract):
+    job_id: Identifier
+    project: ProjectManifest
+    optimization_mode: OptimizationMode
+    requested_scope: Identifier
+
+
+class LanguageRecommendationReport(Contract):
+    job_id: Identifier
+    recommendations: dict[Identifier, list[Identifier]]
+    rationale: dict[Identifier, str]
+
+
+class CoverageResult(Contract):
+    coverage: Coverage
+    covered: list[Identifier]
+    missing: list[Identifier]
+
+
+class CandidateArtifact(Contract):
+    candidate_id: Identifier
+    candidate_manifest: SourceSnapshot
+    wrapper: FileDigest
+    build: FileDigest
+    binary: FileDigest
+
+
+class BuildResult(Contract):
+    candidate_id: Identifier
+    exit_code: StrictInt
+    artifacts: list[FileDigest]
+    diagnostics: list[str]
+
+
+class Obligation(Contract):
+    obligation_id: Identifier
+    description: Identifier
+
+
+class StaticAnalysisResult(Contract):
+    artifact_sha256: SHA256
+    required_checks_complete: StrictBool
+    blocking_diagnostics: list[str]
+    obligations: list[Obligation]
+
+
+class ObligationResult(Contract):
+    obligation_id: Identifier
+    executed: StrictBool
+    passed: StrictBool
+
+
+class DynamicComparisonResult(Contract):
+    artifact_sha256: SHA256
+    phase: Literal["public_repair", "final_confirmation"]
+    obligations: list[ObligationResult]
+    function_cases_passed: Count
+    integration_cases_passed: Count
+    passed_scenario_ids: list[Identifier] = Field(default_factory=list)
+    counterexamples: list[dict[str, JsonValue]]
+
+
+class ComparisonTarget(Contract):
+    target_id: Identifier
+    role: Literal["baseline", "candidate"]
+    correctness_passed: StrictBool
+    snapshot: SourceSnapshot
+    artifact: CandidateArtifact | None
+
+    @model_validator(mode="after")
+    def candidate_binding(self) -> Self:
+        if self.role == "baseline":
+            if self.artifact is not None:
+                raise ValueError("baseline cannot bind a candidate")
+        elif (
+            self.artifact is None or self.artifact.candidate_id != self.target_id
+            or self.snapshot != self.artifact.candidate_manifest or not self.correctness_passed
+        ):
+            raise ValueError("candidate must bind a correctness-checked artifact")
+        return self
+
+
+class BenchmarkPlan(Contract):
+    plan_id: Identifier
+    target_set_sha256: SHA256
+    workload_ids: Annotated[list[Identifier], Field(min_length=1)]
+    block_ids: Annotated[list[Identifier], Field(min_length=1)]
+    unit: Literal["ns"]
+
+    @model_validator(mode="after")
+    def unique_dimensions(self) -> Self:
+        for values in (self.workload_ids, self.block_ids):
+            if len(set(values)) != len(values):
+                raise ValueError("duplicate plan dimension")
+        return self
+
+
+class BenchmarkSample(Contract):
+    target_id: Identifier
+    target_sha256: SHA256
+    benchmark_plan_sha256: SHA256
+    workload_id: Identifier
+    block_id: Identifier
+    unit: Literal["ns"]
+    elapsed: Positive
+
+
+class BenchmarkResult(Contract):
+    operation: Literal["run"]
+    samples: list[BenchmarkSample]
+
+
+class ComparisonSummary(Contract):
+    baseline_id: Identifier
+    candidate_id: Identifier
+    speedup: Annotated[float, Field(gt=0)]
+    ci95_lower: Annotated[float, Field(gt=0)]
+    ci95_upper: Annotated[float, Field(gt=0)]
+
+    @model_validator(mode="after")
+    def interval_order(self) -> Self:
+        if self.ci95_lower > self.ci95_upper:
+            raise ValueError("reversed confidence interval")
+        return self
+
+
+class OptimizationResult(Contract):
+    job_id: Identifier
+    outcome: Outcome
+    selected_candidate_id: Identifier | None
+    comparisons: list[ComparisonSummary]
+    reasons: list[str]
+
+
+class ReportModel(Contract):
+    result: OptimizationResult
+    evidence: list[FileDigest]
+    fixture: StrictBool
+
+
+class JobEvent(Contract):
+    job_id: Identifier
+    sequence: Count
+    timestamp: datetime
+    event_type: Identifier
+    payload: dict[str, JsonValue]

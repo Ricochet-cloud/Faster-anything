@@ -1,0 +1,91 @@
+{
+  "$defs": {
+    "JsonValue": {},
+    "ObligationResult": {
+      "additionalProperties": false,
+      "properties": {
+        "executed": {
+          "title": "Executed",
+          "type": "boolean"
+        },
+        "obligation_id": {
+          "minLength": 1,
+          "title": "Obligation Id",
+          "type": "string"
+        },
+        "passed": {
+          "title": "Passed",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "obligation_id",
+        "executed",
+        "passed"
+      ],
+      "title": "ObligationResult",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "artifact_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Artifact Sha256",
+      "type": "string"
+    },
+    "counterexamples": {
+      "items": {
+        "additionalProperties": {
+          "$ref": "#/$defs/JsonValue"
+        },
+        "type": "object"
+      },
+      "title": "Counterexamples",
+      "type": "array"
+    },
+    "function_cases_passed": {
+      "minimum": 0,
+      "title": "Function Cases Passed",
+      "type": "integer"
+    },
+    "integration_cases_passed": {
+      "minimum": 0,
+      "title": "Integration Cases Passed",
+      "type": "integer"
+    },
+    "obligations": {
+      "items": {
+        "$ref": "#/$defs/ObligationResult"
+      },
+      "title": "Obligations",
+      "type": "array"
+    },
+    "passed_scenario_ids": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "title": "Passed Scenario Ids",
+      "type": "array"
+    },
+    "phase": {
+      "enum": [
+        "public_repair",
+        "final_confirmation"
+      ],
+      "title": "Phase",
+      "type": "string"
+    }
+  },
+  "required": [
+    "artifact_sha256",
+    "phase",
+    "obligations",
+    "function_cases_passed",
+    "integration_cases_passed",
+    "counterexamples"
+  ],
+  "title": "DynamicComparisonResult",
+  "type": "object"
+}

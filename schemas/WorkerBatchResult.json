@@ -1,0 +1,186 @@
+{
+  "$defs": {
+    "ExecutionResult": {
+      "additionalProperties": false,
+      "properties": {
+        "after_manifest": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "After Manifest"
+        },
+        "before_manifest": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Before Manifest"
+        },
+        "diagnostic": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Diagnostic"
+        },
+        "elapsed_ms": {
+          "minimum": 0,
+          "title": "Elapsed Ms",
+          "type": "number"
+        },
+        "returncode": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Returncode"
+        },
+        "status": {
+          "enum": [
+            "COMPLETED",
+            "TIMEOUT",
+            "CANCELLED",
+            "ERROR"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "stderr": {
+          "default": "",
+          "format": "base64url",
+          "title": "Stderr",
+          "type": "string"
+        },
+        "stderr_truncated": {
+          "default": false,
+          "title": "Stderr Truncated",
+          "type": "boolean"
+        },
+        "stdout": {
+          "default": "",
+          "format": "base64url",
+          "title": "Stdout",
+          "type": "string"
+        },
+        "stdout_truncated": {
+          "default": false,
+          "title": "Stdout Truncated",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "status",
+        "elapsed_ms"
+      ],
+      "title": "ExecutionResult",
+      "type": "object"
+    },
+    "JsonValue": {},
+    "WorkerItemResult": {
+      "additionalProperties": false,
+      "properties": {
+        "elapsed_ns": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Elapsed Ns"
+        },
+        "exception_type": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Exception Type"
+        },
+        "status": {
+          "enum": [
+            "RETURNED",
+            "RAISED",
+            "INTERRUPTED",
+            "NOT_RUN"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "value": {
+          "$ref": "#/$defs/JsonValue",
+          "default": null
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "title": "WorkerItemResult",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "items": {
+      "items": {
+        "$ref": "#/$defs/WorkerItemResult"
+      },
+      "title": "Items",
+      "type": "array"
+    },
+    "process": {
+      "$ref": "#/$defs/ExecutionResult"
+    },
+    "status": {
+      "enum": [
+        "COMPLETED",
+        "TIMEOUT",
+        "CANCELLED",
+        "ERROR"
+      ],
+      "title": "Status",
+      "type": "string"
+    }
+  },
+  "required": [
+    "status",
+    "items",
+    "process"
+  ],
+  "title": "WorkerBatchResult",
+  "type": "object"
+}

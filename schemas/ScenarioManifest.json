@@ -1,0 +1,25 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "plan_id": {
+      "minLength": 1,
+      "title": "Plan Id",
+      "type": "string"
+    },
+    "scenarios": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Scenarios",
+      "type": "array"
+    }
+  },
+  "required": [
+    "plan_id",
+    "scenarios"
+  ],
+  "title": "ScenarioManifest",
+  "type": "object"
+}

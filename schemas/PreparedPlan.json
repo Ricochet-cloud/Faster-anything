@@ -1,0 +1,74 @@
+{
+  "$defs": {
+    "BenchmarkPlan": {
+      "additionalProperties": false,
+      "properties": {
+        "block_ids": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Block Ids",
+          "type": "array"
+        },
+        "plan_id": {
+          "minLength": 1,
+          "title": "Plan Id",
+          "type": "string"
+        },
+        "target_set_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Target Set Sha256",
+          "type": "string"
+        },
+        "unit": {
+          "const": "ns",
+          "title": "Unit",
+          "type": "string"
+        },
+        "workload_ids": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Workload Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "plan_id",
+        "target_set_sha256",
+        "workload_ids",
+        "block_ids",
+        "unit"
+      ],
+      "title": "BenchmarkPlan",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "benchmark_plan_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Benchmark Plan Sha256",
+      "type": "string"
+    },
+    "operation": {
+      "const": "prepare",
+      "title": "Operation",
+      "type": "string"
+    },
+    "plan": {
+      "$ref": "#/$defs/BenchmarkPlan"
+    }
+  },
+  "required": [
+    "operation",
+    "plan",
+    "benchmark_plan_sha256"
+  ],
+  "title": "PreparedPlan",
+  "type": "object"
+}

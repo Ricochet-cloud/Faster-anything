@@ -1,0 +1,21 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "description": {
+      "minLength": 1,
+      "title": "Description",
+      "type": "string"
+    },
+    "obligation_id": {
+      "minLength": 1,
+      "title": "Obligation Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "obligation_id",
+    "description"
+  ],
+  "title": "Obligation",
+  "type": "object"
+}

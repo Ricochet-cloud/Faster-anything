@@ -1,0 +1,76 @@
+{
+  "$defs": {
+    "BenchmarkSample": {
+      "additionalProperties": false,
+      "properties": {
+        "benchmark_plan_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Benchmark Plan Sha256",
+          "type": "string"
+        },
+        "block_id": {
+          "minLength": 1,
+          "title": "Block Id",
+          "type": "string"
+        },
+        "elapsed": {
+          "exclusiveMinimum": 0,
+          "title": "Elapsed",
+          "type": "integer"
+        },
+        "target_id": {
+          "minLength": 1,
+          "title": "Target Id",
+          "type": "string"
+        },
+        "target_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Target Sha256",
+          "type": "string"
+        },
+        "unit": {
+          "const": "ns",
+          "title": "Unit",
+          "type": "string"
+        },
+        "workload_id": {
+          "minLength": 1,
+          "title": "Workload Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "target_id",
+        "target_sha256",
+        "benchmark_plan_sha256",
+        "workload_id",
+        "block_id",
+        "unit",
+        "elapsed"
+      ],
+      "title": "BenchmarkSample",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "operation": {
+      "const": "run",
+      "title": "Operation",
+      "type": "string"
+    },
+    "samples": {
+      "items": {
+        "$ref": "#/$defs/BenchmarkSample"
+      },
+      "title": "Samples",
+      "type": "array"
+    }
+  },
+  "required": [
+    "operation",
+    "samples"
+  ],
+  "title": "BenchmarkResult",
+  "type": "object"
+}

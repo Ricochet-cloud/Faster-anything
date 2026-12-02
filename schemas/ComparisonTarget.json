@@ -1,0 +1,115 @@
+{
+  "$defs": {
+    "CandidateArtifact": {
+      "additionalProperties": false,
+      "properties": {
+        "binary": {
+          "$ref": "#/$defs/FileDigest"
+        },
+        "build": {
+          "$ref": "#/$defs/FileDigest"
+        },
+        "candidate_id": {
+          "minLength": 1,
+          "title": "Candidate Id",
+          "type": "string"
+        },
+        "candidate_manifest": {
+          "$ref": "#/$defs/SourceSnapshot"
+        },
+        "wrapper": {
+          "$ref": "#/$defs/FileDigest"
+        }
+      },
+      "required": [
+        "candidate_id",
+        "candidate_manifest",
+        "wrapper",
+        "build",
+        "binary"
+      ],
+      "title": "CandidateArtifact",
+      "type": "object"
+    },
+    "FileDigest": {
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "sha256"
+      ],
+      "title": "FileDigest",
+      "type": "object"
+    },
+    "SourceSnapshot": {
+      "additionalProperties": false,
+      "properties": {
+        "files": {
+          "items": {
+            "$ref": "#/$defs/FileDigest"
+          },
+          "minItems": 1,
+          "title": "Files",
+          "type": "array"
+        }
+      },
+      "required": [
+        "files"
+      ],
+      "title": "SourceSnapshot",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "artifact": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/CandidateArtifact"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "correctness_passed": {
+      "title": "Correctness Passed",
+      "type": "boolean"
+    },
+    "role": {
+      "enum": [
+        "baseline",
+        "candidate"
+      ],
+      "title": "Role",
+      "type": "string"
+    },
+    "snapshot": {
+      "$ref": "#/$defs/SourceSnapshot"
+    },
+    "target_id": {
+      "minLength": 1,
+      "title": "Target Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "target_id",
+    "role",
+    "correctness_passed",
+    "snapshot",
+    "artifact"
+  ],
+  "title": "ComparisonTarget",
+  "type": "object"
+}

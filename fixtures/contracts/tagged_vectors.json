@@ -1,0 +1,62 @@
+{
+  "bigint": {
+    "__fa_type__": "bigint",
+    "value": "18446744073709551617"
+  },
+  "boolean": true,
+  "integer": 1,
+  "bytes": {
+    "__fa_type__": "bytes",
+    "encoding": "base64",
+    "value": "AP8="
+  },
+  "special_floats": [
+    {
+      "__fa_type__": "float",
+      "value": "NaN"
+    },
+    {
+      "__fa_type__": "float",
+      "value": "Infinity"
+    },
+    {
+      "__fa_type__": "float",
+      "value": "-Infinity"
+    },
+    {
+      "__fa_type__": "float",
+      "value": "-0.0"
+    }
+  ],
+  "tuple": {
+    "__fa_type__": "tuple",
+    "items": [
+      1,
+      false
+    ]
+  },
+  "list": [
+    1,
+    false
+  ],
+  "unicode_key": {
+    "한글": 7
+  },
+  "collision": {
+    "__fa_type__": "dict",
+    "entries": [
+      [
+        "__fa_type__",
+        "original"
+      ]
+    ]
+  },
+  "array": {
+    "__fa_type__": "array",
+    "dtype": "int32",
+    "shape": [
+      2
+    ],
+    "data_b64": "AQAAAP7///8="
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "enum": [
+    "PASS",
+    "FAIL",
+    "INDETERMINATE",
+    "UNSUPPORTED",
+    "ERROR"
+  ],
+  "title": "CheckStatus",
+  "type": "string"
+}

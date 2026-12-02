@@ -1,0 +1,9 @@
+{
+  "enum": [
+    "FULL",
+    "PARTIAL",
+    "UNSUPPORTED"
+  ],
+  "title": "Coverage",
+  "type": "string"
+}

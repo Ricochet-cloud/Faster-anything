@@ -1,0 +1,11 @@
+{
+  "enum": [
+    "COMPLETED",
+    "INCONCLUSIVE",
+    "UNSUPPORTED",
+    "ERROR",
+    "CANCELLED"
+  ],
+  "title": "BenchmarkStatus",
+  "type": "string"
+}

@@ -1,0 +1,42 @@
+{
+  "$defs": {
+    "Coverage": {
+      "enum": [
+        "FULL",
+        "PARTIAL",
+        "UNSUPPORTED"
+      ],
+      "title": "Coverage",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "coverage": {
+      "$ref": "#/$defs/Coverage"
+    },
+    "covered": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "title": "Covered",
+      "type": "array"
+    },
+    "missing": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "title": "Missing",
+      "type": "array"
+    }
+  },
+  "required": [
+    "coverage",
+    "covered",
+    "missing"
+  ],
+  "title": "CoverageResult",
+  "type": "object"
+}

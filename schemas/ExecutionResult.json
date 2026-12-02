@@ -1,0 +1,102 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "after_manifest": {
+      "anyOf": [
+        {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "After Manifest"
+    },
+    "before_manifest": {
+      "anyOf": [
+        {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Before Manifest"
+    },
+    "diagnostic": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Diagnostic"
+    },
+    "elapsed_ms": {
+      "minimum": 0,
+      "title": "Elapsed Ms",
+      "type": "number"
+    },
+    "returncode": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Returncode"
+    },
+    "status": {
+      "enum": [
+        "COMPLETED",
+        "TIMEOUT",
+        "CANCELLED",
+        "ERROR"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "stderr": {
+      "default": "",
+      "format": "base64url",
+      "title": "Stderr",
+      "type": "string"
+    },
+    "stderr_truncated": {
+      "default": false,
+      "title": "Stderr Truncated",
+      "type": "boolean"
+    },
+    "stdout": {
+      "default": "",
+      "format": "base64url",
+      "title": "Stdout",
+      "type": "string"
+    },
+    "stdout_truncated": {
+      "default": false,
+      "title": "Stdout Truncated",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "status",
+    "elapsed_ms"
+  ],
+  "title": "ExecutionResult",
+  "type": "object"
+}

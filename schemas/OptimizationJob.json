@@ -1,0 +1,101 @@
+{
+  "$defs": {
+    "FileDigest": {
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "sha256"
+      ],
+      "title": "FileDigest",
+      "type": "object"
+    },
+    "OptimizationMode": {
+      "enum": [
+        "HYBRID_FUNCTION",
+        "WHOLE_PROJECT"
+      ],
+      "title": "OptimizationMode",
+      "type": "string"
+    },
+    "ProjectManifest": {
+      "additionalProperties": false,
+      "properties": {
+        "entrypoint": {
+          "title": "Entrypoint",
+          "type": "string"
+        },
+        "project_id": {
+          "minLength": 1,
+          "title": "Project Id",
+          "type": "string"
+        },
+        "snapshot": {
+          "$ref": "#/$defs/SourceSnapshot"
+        }
+      },
+      "required": [
+        "project_id",
+        "entrypoint",
+        "snapshot"
+      ],
+      "title": "ProjectManifest",
+      "type": "object"
+    },
+    "SourceSnapshot": {
+      "additionalProperties": false,
+      "properties": {
+        "files": {
+          "items": {
+            "$ref": "#/$defs/FileDigest"
+          },
+          "minItems": 1,
+          "title": "Files",
+          "type": "array"
+        }
+      },
+      "required": [
+        "files"
+      ],
+      "title": "SourceSnapshot",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "job_id": {
+      "minLength": 1,
+      "title": "Job Id",
+      "type": "string"
+    },
+    "optimization_mode": {
+      "$ref": "#/$defs/OptimizationMode"
+    },
+    "project": {
+      "$ref": "#/$defs/ProjectManifest"
+    },
+    "requested_scope": {
+      "minLength": 1,
+      "title": "Requested Scope",
+      "type": "string"
+    }
+  },
+  "required": [
+    "job_id",
+    "project",
+    "optimization_mode",
+    "requested_scope"
+  ],
+  "title": "OptimizationJob",
+  "type": "object"
+}

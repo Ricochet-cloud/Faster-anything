@@ -1,0 +1,133 @@
+{
+  "$defs": {
+    "JsonValue": {}
+  },
+  "additionalProperties": false,
+  "properties": {
+    "alias_policy": {
+      "minLength": 1,
+      "title": "Alias Policy",
+      "type": "string"
+    },
+    "bool_int_policy": {
+      "minLength": 1,
+      "title": "Bool Int Policy",
+      "type": "string"
+    },
+    "bytes_str_policy": {
+      "minLength": 1,
+      "title": "Bytes Str Policy",
+      "type": "string"
+    },
+    "contract_id": {
+      "minLength": 1,
+      "title": "Contract Id",
+      "type": "string"
+    },
+    "exception_policy": {
+      "minLength": 1,
+      "title": "Exception Policy",
+      "type": "string"
+    },
+    "float_abs_tol": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "number"
+        }
+      ],
+      "ge": 0,
+      "title": "Float Abs Tol"
+    },
+    "float_rel_tol": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "number"
+        }
+      ],
+      "ge": 0,
+      "title": "Float Rel Tol"
+    },
+    "input_domain": {
+      "additionalProperties": {
+        "$ref": "#/$defs/JsonValue"
+      },
+      "title": "Input Domain",
+      "type": "object"
+    },
+    "integer_range": {
+      "maxItems": 2,
+      "minItems": 2,
+      "prefixItems": [
+        {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      ],
+      "title": "Integer Range",
+      "type": "array"
+    },
+    "intermediate_overflow": {
+      "minLength": 1,
+      "title": "Intermediate Overflow",
+      "type": "string"
+    },
+    "mutation_policy": {
+      "minLength": 1,
+      "title": "Mutation Policy",
+      "type": "string"
+    },
+    "nonfinite_policy": {
+      "minLength": 1,
+      "title": "Nonfinite Policy",
+      "type": "string"
+    },
+    "observable_behavior": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Observable Behavior",
+      "type": "array"
+    }
+  },
+  "required": [
+    "contract_id",
+    "input_domain",
+    "observable_behavior",
+    "integer_range",
+    "intermediate_overflow",
+    "float_abs_tol",
+    "float_rel_tol",
+    "nonfinite_policy",
+    "bool_int_policy",
+    "bytes_str_policy",
+    "exception_policy",
+    "mutation_policy",
+    "alias_policy"
+  ],
+  "title": "SemanticContract",
+  "type": "object"
+}

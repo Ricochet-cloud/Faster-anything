@@ -1,0 +1,41 @@
+{
+  "protocol_version": "0.1.0",
+  "schema_version": "0.1.0",
+  "prompt_version": "1.2.0",
+  "ready_interfaces": [
+    "contracts (Pydantic / JSON Schema)",
+    "canonical_bytes / compute_request_sha256 / load_strict_json",
+    "tagged_codec",
+    "ExecutionService / LocalExecutionService",
+    "ModuleAdapter / CLIAdapter",
+    "ApplicationService / FixtureApplicationService (fixture only)",
+    "CLI doctor / selftest"
+  ],
+  "contract_smoke_command": "uv run --locked --extra dev python -m pytest -q tests/contracts",
+  "golden_examples": [
+    "examples/golden/01_floor_div_trap",
+    "examples/golden/02_compute_kernel",
+    "examples/golden/03_io_or_builtin_control"
+  ],
+  "fixture_paths": [
+    "fixtures/contracts/static.request.json",
+    "fixtures/contracts/static.response.json",
+    "fixtures/contracts/dynamic.prepare.request.json",
+    "fixtures/contracts/dynamic.prepare.response.json",
+    "fixtures/contracts/dynamic.request.json",
+    "fixtures/contracts/dynamic.response.json",
+    "fixtures/contracts/dynamic.fail.response.json",
+    "fixtures/contracts/prepare.request.json",
+    "fixtures/contracts/prepare.response.json",
+    "fixtures/contracts/run.request.json",
+    "fixtures/contracts/run.response.json",
+    "fixtures/contracts/negative",
+    "fixtures/contracts/tagged_vectors.json"
+  ],
+  "unimplemented_scope": [
+    "CodexProvider, profiler, native porting/build, repair loop",
+    "live static, dynamic, benchmarks, reports, UI",
+    "final decision, SQLite, apply/rollback, integration and packaging",
+    "WHOLE_PROJECT (UNSUPPORTED)"
+  ]
+}

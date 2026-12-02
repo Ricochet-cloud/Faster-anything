@@ -1,0 +1,24 @@
+{
+  "$defs": {
+    "JsonValue": {}
+  },
+  "additionalProperties": false,
+  "properties": {
+    "args": {
+      "items": {
+        "$ref": "#/$defs/JsonValue"
+      },
+      "title": "Args",
+      "type": "array"
+    },
+    "kwargs": {
+      "additionalProperties": {
+        "$ref": "#/$defs/JsonValue"
+      },
+      "title": "Kwargs",
+      "type": "object"
+    }
+  },
+  "title": "WorkerItem",
+  "type": "object"
+}

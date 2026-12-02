@@ -1,0 +1,370 @@
+{
+  "$defs": {
+    "BenchmarkStatus": {
+      "enum": [
+        "COMPLETED",
+        "INCONCLUSIVE",
+        "UNSUPPORTED",
+        "ERROR",
+        "CANCELLED"
+      ],
+      "title": "BenchmarkStatus",
+      "type": "string"
+    },
+    "CacheInfo": {
+      "additionalProperties": false,
+      "properties": {
+        "original_evidence": {
+          "items": {
+            "$ref": "#/$defs/FileDigest"
+          },
+          "title": "Original Evidence",
+          "type": "array"
+        },
+        "original_run_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Original Run At"
+        },
+        "reused": {
+          "title": "Reused",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "reused",
+        "original_evidence",
+        "original_run_at"
+      ],
+      "title": "CacheInfo",
+      "type": "object"
+    },
+    "CandidateArtifact": {
+      "additionalProperties": false,
+      "properties": {
+        "binary": {
+          "$ref": "#/$defs/FileDigest"
+        },
+        "build": {
+          "$ref": "#/$defs/FileDigest"
+        },
+        "candidate_id": {
+          "minLength": 1,
+          "title": "Candidate Id",
+          "type": "string"
+        },
+        "candidate_manifest": {
+          "$ref": "#/$defs/SourceSnapshot"
+        },
+        "wrapper": {
+          "$ref": "#/$defs/FileDigest"
+        }
+      },
+      "required": [
+        "candidate_id",
+        "candidate_manifest",
+        "wrapper",
+        "build",
+        "binary"
+      ],
+      "title": "CandidateArtifact",
+      "type": "object"
+    },
+    "CheckStatus": {
+      "enum": [
+        "PASS",
+        "FAIL",
+        "INDETERMINATE",
+        "UNSUPPORTED",
+        "ERROR"
+      ],
+      "title": "CheckStatus",
+      "type": "string"
+    },
+    "ComparisonTarget": {
+      "additionalProperties": false,
+      "properties": {
+        "artifact": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CandidateArtifact"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "correctness_passed": {
+          "title": "Correctness Passed",
+          "type": "boolean"
+        },
+        "role": {
+          "enum": [
+            "baseline",
+            "candidate"
+          ],
+          "title": "Role",
+          "type": "string"
+        },
+        "snapshot": {
+          "$ref": "#/$defs/SourceSnapshot"
+        },
+        "target_id": {
+          "minLength": 1,
+          "title": "Target Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "target_id",
+        "role",
+        "correctness_passed",
+        "snapshot",
+        "artifact"
+      ],
+      "title": "ComparisonTarget",
+      "type": "object"
+    },
+    "FileDigest": {
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "sha256"
+      ],
+      "title": "FileDigest",
+      "type": "object"
+    },
+    "JsonValue": {},
+    "OptimizationMode": {
+      "enum": [
+        "HYBRID_FUNCTION",
+        "WHOLE_PROJECT"
+      ],
+      "title": "OptimizationMode",
+      "type": "string"
+    },
+    "SourceSnapshot": {
+      "additionalProperties": false,
+      "properties": {
+        "files": {
+          "items": {
+            "$ref": "#/$defs/FileDigest"
+          },
+          "minItems": 1,
+          "title": "Files",
+          "type": "array"
+        }
+      },
+      "required": [
+        "files"
+      ],
+      "title": "SourceSnapshot",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "artifacts": {
+      "items": {
+        "$ref": "#/$defs/FileDigest"
+      },
+      "title": "Artifacts",
+      "type": "array"
+    },
+    "benchmark_plan_sha256": {
+      "anyOf": [
+        {
+          "pattern": "^[a-f0-9]{64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Benchmark Plan Sha256"
+    },
+    "cache_info": {
+      "$ref": "#/$defs/CacheInfo"
+    },
+    "candidate_id": {
+      "anyOf": [
+        {
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Candidate Id"
+    },
+    "comparison_targets": {
+      "anyOf": [
+        {
+          "items": {
+            "$ref": "#/$defs/ComparisonTarget"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Comparison Targets"
+    },
+    "diagnostics": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Diagnostics",
+      "type": "array"
+    },
+    "elapsed_ms": {
+      "minimum": 0,
+      "title": "Elapsed Ms",
+      "type": "number"
+    },
+    "fixture": {
+      "title": "Fixture",
+      "type": "boolean"
+    },
+    "job_id": {
+      "minLength": 1,
+      "title": "Job Id",
+      "type": "string"
+    },
+    "module_id": {
+      "enum": [
+        "static",
+        "dynamic",
+        "benchmarks"
+      ],
+      "title": "Module Id",
+      "type": "string"
+    },
+    "module_version": {
+      "minLength": 1,
+      "title": "Module Version",
+      "type": "string"
+    },
+    "optimization_mode": {
+      "$ref": "#/$defs/OptimizationMode"
+    },
+    "payload": {
+      "additionalProperties": {
+        "$ref": "#/$defs/JsonValue"
+      },
+      "title": "Payload",
+      "type": "object"
+    },
+    "protocol_version": {
+      "const": "0.1.0",
+      "title": "Protocol Version",
+      "type": "string"
+    },
+    "request_id": {
+      "minLength": 1,
+      "title": "Request Id",
+      "type": "string"
+    },
+    "request_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Request Sha256",
+      "type": "string"
+    },
+    "requested_scope": {
+      "minLength": 1,
+      "title": "Requested Scope",
+      "type": "string"
+    },
+    "semantic_contract_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Semantic Contract Sha256",
+      "type": "string"
+    },
+    "source_manifest_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Source Manifest Sha256",
+      "type": "string"
+    },
+    "status": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/CheckStatus"
+        },
+        {
+          "$ref": "#/$defs/BenchmarkStatus"
+        }
+      ],
+      "title": "Status"
+    },
+    "target_set_sha256": {
+      "anyOf": [
+        {
+          "pattern": "^[a-f0-9]{64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Target Set Sha256"
+    },
+    "test_plan_sha256": {
+      "anyOf": [
+        {
+          "pattern": "^[a-f0-9]{64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Test Plan Sha256"
+    }
+  },
+  "required": [
+    "protocol_version",
+    "request_id",
+    "job_id",
+    "optimization_mode",
+    "requested_scope",
+    "candidate_id",
+    "comparison_targets",
+    "target_set_sha256",
+    "source_manifest_sha256",
+    "semantic_contract_sha256",
+    "test_plan_sha256",
+    "benchmark_plan_sha256",
+    "request_sha256",
+    "module_id",
+    "module_version",
+    "status",
+    "diagnostics",
+    "artifacts",
+    "elapsed_ms",
+    "fixture",
+    "cache_info",
+    "payload"
+  ],
+  "title": "ResponseEnvelope",
+  "type": "object"
+}

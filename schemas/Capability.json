@@ -1,0 +1,10 @@
+{
+  "enum": [
+    "READY",
+    "FIXTURE_ONLY",
+    "NOT_CONFIGURED",
+    "BLOCKED"
+  ],
+  "title": "Capability",
+  "type": "string"
+}

@@ -1,0 +1,8 @@
+{
+  "enum": [
+    "HYBRID_FUNCTION",
+    "WHOLE_PROJECT"
+  ],
+  "title": "OptimizationMode",
+  "type": "string"
+}

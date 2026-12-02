@@ -1,0 +1,45 @@
+{
+  "protocol_version": "0.1.0",
+  "request_id": "dynamic",
+  "job_id": "fixture-floor",
+  "optimization_mode": "HYBRID_FUNCTION",
+  "requested_scope": "sum_half_floor",
+  "candidate_id": "candidate-a",
+  "comparison_targets": null,
+  "target_set_sha256": null,
+  "source_manifest_sha256": "7f0273a28d05b08b9c32bc8bf094b878f6218cccb8a1eaeb481758fbd31e6ea5",
+  "semantic_contract_sha256": "cfd09c2af08f1ec503438a5e2fe03f6fd1386739e81bc539a1d84c445269b887",
+  "test_plan_sha256": "c13bdff940fbd4f4ff1db3ffcf1e19286c29fbd1523faec7e424d1b844a4e398",
+  "benchmark_plan_sha256": null,
+  "payload": {
+    "artifact_sha256": "3c3e244f2c8879aae6c155cbd02d63e30523358a2155b83672b2cddd63e3afe7",
+    "phase": "final_confirmation",
+    "obligations": [
+      {
+        "obligation_id": "negative-floor",
+        "executed": true,
+        "passed": true
+      }
+    ],
+    "passed_scenario_ids": [
+      "signed-pair",
+      "full-cli"
+    ],
+    "function_cases_passed": 1,
+    "integration_cases_passed": 1,
+    "counterexamples": []
+  },
+  "request_sha256": "1e67e2ef028729d9f2e2909e8f0931b227b3f6c68513b83100621216522df873",
+  "module_id": "dynamic",
+  "module_version": "0.1.0",
+  "fixture": true,
+  "status": "PASS",
+  "diagnostics": [],
+  "artifacts": [],
+  "elapsed_ms": 1,
+  "cache_info": {
+    "reused": false,
+    "original_evidence": [],
+    "original_run_at": null
+  }
+}

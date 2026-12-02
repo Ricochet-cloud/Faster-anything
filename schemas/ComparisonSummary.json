@@ -1,0 +1,39 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "baseline_id": {
+      "minLength": 1,
+      "title": "Baseline Id",
+      "type": "string"
+    },
+    "candidate_id": {
+      "minLength": 1,
+      "title": "Candidate Id",
+      "type": "string"
+    },
+    "ci95_lower": {
+      "exclusiveMinimum": 0,
+      "title": "Ci95 Lower",
+      "type": "number"
+    },
+    "ci95_upper": {
+      "exclusiveMinimum": 0,
+      "title": "Ci95 Upper",
+      "type": "number"
+    },
+    "speedup": {
+      "exclusiveMinimum": 0,
+      "title": "Speedup",
+      "type": "number"
+    }
+  },
+  "required": [
+    "baseline_id",
+    "candidate_id",
+    "speedup",
+    "ci95_lower",
+    "ci95_upper"
+  ],
+  "title": "ComparisonSummary",
+  "type": "object"
+}

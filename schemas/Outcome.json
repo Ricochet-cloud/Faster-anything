@@ -1,0 +1,14 @@
+{
+  "enum": [
+    "IMPROVED",
+    "BASELINE_RETAINED",
+    "NO_VALID_CANDIDATE",
+    "INCONCLUSIVE",
+    "BLOCKED",
+    "ERROR",
+    "CANCELLED",
+    "INTERRUPTED"
+  ],
+  "title": "Outcome",
+  "type": "string"
+}

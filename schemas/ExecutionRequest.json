@@ -1,0 +1,71 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "argv": {
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Argv",
+      "type": "array"
+    },
+    "cancel_token": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Cancel Token"
+    },
+    "capture_manifest": {
+      "default": false,
+      "title": "Capture Manifest",
+      "type": "boolean"
+    },
+    "cwd": {
+      "default": ".",
+      "title": "Cwd",
+      "type": "string"
+    },
+    "delegates_execution": {
+      "default": false,
+      "title": "Delegates Execution",
+      "type": "boolean"
+    },
+    "env": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Env",
+      "type": "object"
+    },
+    "output_limit_bytes": {
+      "default": 1048576,
+      "maximum": 67108864,
+      "minimum": 1,
+      "title": "Output Limit Bytes",
+      "type": "integer"
+    },
+    "stdin": {
+      "default": "",
+      "format": "base64url",
+      "title": "Stdin",
+      "type": "string"
+    },
+    "timeout_ms": {
+      "default": 30000,
+      "exclusiveMinimum": 0,
+      "title": "Timeout Ms",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "argv"
+  ],
+  "title": "ExecutionRequest",
+  "type": "object"
+}

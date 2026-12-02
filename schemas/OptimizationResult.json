@@ -1,0 +1,103 @@
+{
+  "$defs": {
+    "ComparisonSummary": {
+      "additionalProperties": false,
+      "properties": {
+        "baseline_id": {
+          "minLength": 1,
+          "title": "Baseline Id",
+          "type": "string"
+        },
+        "candidate_id": {
+          "minLength": 1,
+          "title": "Candidate Id",
+          "type": "string"
+        },
+        "ci95_lower": {
+          "exclusiveMinimum": 0,
+          "title": "Ci95 Lower",
+          "type": "number"
+        },
+        "ci95_upper": {
+          "exclusiveMinimum": 0,
+          "title": "Ci95 Upper",
+          "type": "number"
+        },
+        "speedup": {
+          "exclusiveMinimum": 0,
+          "title": "Speedup",
+          "type": "number"
+        }
+      },
+      "required": [
+        "baseline_id",
+        "candidate_id",
+        "speedup",
+        "ci95_lower",
+        "ci95_upper"
+      ],
+      "title": "ComparisonSummary",
+      "type": "object"
+    },
+    "Outcome": {
+      "enum": [
+        "IMPROVED",
+        "BASELINE_RETAINED",
+        "NO_VALID_CANDIDATE",
+        "INCONCLUSIVE",
+        "BLOCKED",
+        "ERROR",
+        "CANCELLED",
+        "INTERRUPTED"
+      ],
+      "title": "Outcome",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "comparisons": {
+      "items": {
+        "$ref": "#/$defs/ComparisonSummary"
+      },
+      "title": "Comparisons",
+      "type": "array"
+    },
+    "job_id": {
+      "minLength": 1,
+      "title": "Job Id",
+      "type": "string"
+    },
+    "outcome": {
+      "$ref": "#/$defs/Outcome"
+    },
+    "reasons": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Reasons",
+      "type": "array"
+    },
+    "selected_candidate_id": {
+      "anyOf": [
+        {
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Selected Candidate Id"
+    }
+  },
+  "required": [
+    "job_id",
+    "outcome",
+    "selected_candidate_id",
+    "comparisons",
+    "reasons"
+  ],
+  "title": "OptimizationResult",
+  "type": "object"
+}
