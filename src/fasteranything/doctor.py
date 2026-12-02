@@ -90,5 +90,7 @@ def inspect_tools() -> tuple[dict[str, str], dict[str, str]]:
 def display() -> None:
     tools, capabilities = inspect_tools()
     for name, value in {**tools, **capabilities}.items():
-        print(f"{name:24s} {value}")
-    print("도구 상태는 현재 셸 기준입니다. backend 빌드와 실제 후보 측정은 후속 단계입니다.")
+        # MSVC help can return a localized vendor name even in redirected CI logs.
+        label = "Microsoft" if name in {"cl", "MSVC linker"} and value != "unavailable" else value
+        print(f"{name:24s} {label}")
+    print("Tool availability reflects the current shell. Native builds and timings run in later stages.")

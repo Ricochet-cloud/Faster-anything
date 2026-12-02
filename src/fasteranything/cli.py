@@ -23,7 +23,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         except Exception as exc:
             print(f"SELFTEST FAILED ({type(exc).__name__})", file=sys.stderr)
             return 1
-        print("SELFTEST OK (계약 무결성, tagged codec, 로컬 프로세스, 격리 워커)")
+        print("SELFTEST OK (contracts, tagged codec, local process, isolated worker)")
         return 0
-    print(f"{args.command}: NOT_CONFIGURED (1단계 미구현 명령)", file=sys.stderr)
+    print(f"{args.command}: NOT_CONFIGURED (unavailable in stage 1)", file=sys.stderr)
     return 2
