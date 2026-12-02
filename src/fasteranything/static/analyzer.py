@@ -1,15 +1,12 @@
 """Static semantic analysis engine for detecting porting risks."""
 
 import ast
-import hashlib
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from fasteranything.contracts import (
-    CandidateArtifact, Capability, CheckStatus, Coverage, Obligation, ProjectManifest,
-    SemanticContract, SourceSnapshot, StaticAnalysisResult,
-)
+from fasteranything.contracts import Capability, StaticAnalysisResult
+from fasteranything.contracts.envelopes import StaticInput
 
 
 @dataclass
@@ -169,31 +166,8 @@ class StaticAnalysisEngine:
             "max_analysis_time": self.config.max_analysis_time,
         }
 
-    def analyze(
-        self,
-        request: dict[str, Any],
-        manifest: ProjectManifest,
-        semantic_contract: SemanticContract,
-        candidate: CandidateArtifact,
-        workspace: Path,
-    ) -> StaticAnalysisResult:
-        """
-        Analyze candidate artifact for semantic correctness.
+    def analyze(self, static_input: "StaticInput", workspace: Path) -> StaticAnalysisResult:
+        """Run the static pipeline for one candidate (see integration.StaticAnalysisPipeline)."""
+        from .integration import StaticAnalysisPipeline
 
-        Returns StaticAnalysisResult with:
-        - required_checks_complete: True if all 1차 필수 checks passed
-        - blocking_diagnostics: List of FAIL diagnostics
-        - obligations: List of INDETERMINATE checks delegated to dynamic analysis
-        """
-        # Placeholder implementation
-        artifact_sha256 = candidate.artifact_sha256
-
-        # For now, return minimal valid result
-        return StaticAnalysisResult(
-            artifact_sha256=artifact_sha256,
-            required_checks_complete=False,
-            blocking_diagnostics=[
-                "Static analysis engine implementation in progress"
-            ],
-            obligations=[],
-        )
+        return StaticAnalysisPipeline(workspace).run(static_input)

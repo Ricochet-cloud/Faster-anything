@@ -1,131 +1,102 @@
-"""CLI entry point for static analysis module."""
+"""CLI entry point for static analysis module.
 
+Usage: python -m fasteranything.static --request request.json --response response.json
+       [--workspace DIR]
+
+Exit codes:
+- 0: Valid protocol response recorded
+- 1: Internal crash or response write failure
+- 2: CLI args, JSON schema, model error
+- 3: Hash integrity violation (file digest, request digest, path escape)
+"""
+
+import argparse
 import json
 import sys
+import time
+from collections.abc import Sequence
 from pathlib import Path
 
 from fasteranything.contracts import (
-    load_strict_json, RequestEnvelope, ResponseEnvelope,
-    validate_request, validate_response, CheckStatus,
+    IntegrityError, load_strict_json, validate_request, validate_response, verify_request_files,
 )
+from fasteranything.contracts.envelopes import StaticInput
 
 from .integration import StaticAnalysisPipeline
-import time
+
+MODULE_ID = "static"
+MODULE_VERSION = "0.1.0"
+_CONTEXT_FIELDS = (
+    "protocol_version", "request_id", "job_id", "optimization_mode", "requested_scope",
+    "candidate_id", "comparison_targets", "target_set_sha256", "source_manifest_sha256",
+    "semantic_contract_sha256", "test_plan_sha256", "benchmark_plan_sha256", "request_sha256",
+)
 
 
-def main() -> int:
-    """
-    Main CLI entry point.
+def _parse_args(argv: Sequence[str] | None) -> argparse.Namespace | None:
+    parser = argparse.ArgumentParser(prog="python -m fasteranything.static")
+    parser.add_argument("--request", type=Path, required=True)
+    parser.add_argument("--response", type=Path, required=True)
+    parser.add_argument("--workspace", type=Path, default=None,
+                        help="workspace root for relative paths (default: request file's folder)")
+    try:
+        return parser.parse_args(argv)
+    except SystemExit:
+        return None
 
-    Usage: python -m fasteranything.static --request request.json --response response.json
 
-    Exit codes:
-    - 0: Valid protocol response recorded
-    - 1: Internal crash or response write failure
-    - 2: CLI args, JSON schema, model error
-    - 3: Hash integrity violation
-    - 4: Cancellation or timeout
-    """
-    # Parse arguments
-    if len(sys.argv) < 5 or "--request" not in sys.argv or "--response" not in sys.argv:
-        sys.stderr.write("Usage: python -m fasteranything.static --request <request.json> --response <response.json>\n")
+def main(argv: Sequence[str] | None = None) -> int:
+    args = _parse_args(argv)
+    if args is None:
         return 2
+    workspace = (args.workspace or args.request.parent).resolve()
+    start = time.perf_counter()
 
     try:
-        request_idx = sys.argv.index("--request")
-        response_idx = sys.argv.index("--response")
-        request_path = Path(sys.argv[request_idx + 1])
-        response_path = Path(sys.argv[response_idx + 1])
-    except (ValueError, IndexError):
-        sys.stderr.write("Error: Missing or invalid arguments\n")
-        return 2
+        request_data = load_strict_json(args.request.read_text(encoding="utf-8"))
+        request = validate_request(MODULE_ID, request_data)
+        static_input = StaticInput.model_validate(request.payload)
+        verify_request_files(workspace, request)
 
-    start_time = time.time()
-
-    try:
-        # Load and validate request
-        request_text = request_path.read_text(encoding="utf-8")
-        request_data = load_strict_json(request_text)
-
-        # Validate request schema
-        envelope: RequestEnvelope = validate_request(request_data, allow_fixture=False)
-
-        # Determine workspace (parent of request file)
-        workspace = request_path.parent
-
-        # Run static analysis pipeline
         pipeline = StaticAnalysisPipeline(workspace)
-        result = pipeline.run(envelope)
+        result = pipeline.run(static_input)
 
-        # Determine overall status
-        if pipeline.diagnostics:
-            status = CheckStatus.FAIL
-        elif pipeline.obligations:
-            status = CheckStatus.INDETERMINATE
-        else:
-            status = CheckStatus.PASS
-
-        # Build response payload
+        context = request.model_dump(mode="json")
         response_data = {
-            "request_id": envelope.request.request_id,
-            "job_id": envelope.request.job_id,
-            "optimization_mode": envelope.request.optimization_mode,
-            "requested_scope": envelope.request.requested_scope,
-            "candidate_id": envelope.request.candidate_id,
-            "comparison_targets": envelope.request.comparison_targets,
-            "target_set_sha256": envelope.request.target_set_sha256,
-            "source_manifest_sha256": envelope.request.source_manifest_sha256,
-            "semantic_contract_sha256": envelope.request.semantic_contract_sha256,
-            "test_plan_sha256": envelope.request.test_plan_sha256,
-            "benchmark_plan_sha256": envelope.request.benchmark_plan_sha256,
-            "payload": {
-                "artifact_sha256": result.artifact_sha256,
-                "required_checks_complete": result.required_checks_complete,
-                "blocking_diagnostics": result.blocking_diagnostics,
-                "obligations": [
-                    {"obligation_id": o.obligation_id, "description": o.description}
-                    for o in result.obligations
-                ],
-            },
-            "request_sha256": envelope.request.request_sha256,
-            "module_id": "static",
-            "module_version": "0.1.0",
+            **{key: context[key] for key in _CONTEXT_FIELDS},
+            "module_id": MODULE_ID,
+            "module_version": MODULE_VERSION,
             "fixture": False,
-            "status": str(status),
-            "diagnostics": [],
+            "status": str(pipeline.get_status()),
+            "diagnostics": pipeline.notes,
             "artifacts": [],
-            "elapsed_ms": int((time.time() - start_time) * 1000),
-            "cache_info": {
-                "reused": False,
-                "original_evidence": [],
-                "original_run_at": None,
-            },
+            "elapsed_ms": (time.perf_counter() - start) * 1000,
+            "cache_info": {"reused": False, "original_evidence": [], "original_run_at": None},
+            "payload": result.model_dump(mode="json"),
         }
+        response = validate_response(MODULE_ID, request, response_data)
+    except IntegrityError as exc:
+        print(f"Integrity violation: {exc}", file=sys.stderr)
+        return 3
+    except (ValueError, OSError) as exc:  # pydantic ValidationError is a ValueError
+        print(f"Request error: {type(exc).__name__}: {exc}", file=sys.stderr)
+        return 2
+    except Exception as exc:  # noqa: BLE001 - protocol requires exit 1 on internal crash
+        print(f"Internal error: {type(exc).__name__}: {exc}", file=sys.stderr)
+        return 1
 
-        # Validate response schema
-        response: ResponseEnvelope = validate_response(response_data, allow_fixture=False)
-
-        # Write response atomically (write to temp file first, then rename)
-        temp_path = response_path.with_suffix(".tmp")
+    try:
+        temp_path = args.response.with_name(args.response.name + ".tmp")
         temp_path.write_text(
-            json.dumps(response.to_json(), ensure_ascii=False, separators=(",", ":")),
+            json.dumps(response.model_dump(mode="json"), ensure_ascii=False,
+                       separators=(",", ":")),
             encoding="utf-8",
         )
-        temp_path.replace(response_path)
-
-        return 0
-
-    except json.JSONDecodeError as e:
-        sys.stderr.write(f"JSON decode error: {e}\n")
-        return 2
-    except ValueError as e:
-        sys.stderr.write(f"Validation error: {e}\n")
-        return 2
-    except Exception as e:
-        sys.stderr.write(f"Internal error: {e}\n")
-        import traceback
-        traceback.print_exc(file=sys.stderr)
+        temp_path.replace(args.response)
+    except OSError as exc:
+        print(f"Response write failed: {exc}", file=sys.stderr)
         return 1
+    return 0
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
 """Tests for StaticAnalysisEngine."""
 
-from fasteranything.static import StaticAnalysisEngine, AnalysisConfig
+from fasteranything.static import StaticAnalysisEngine
 from fasteranything.contracts import Capability
 
 

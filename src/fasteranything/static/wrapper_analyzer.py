@@ -1,7 +1,6 @@
 """Analyze wrapper functions for correctness and safety."""
 
 import ast
-import re
 from dataclasses import dataclass
 from typing import Any
 

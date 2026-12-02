@@ -1,180 +1,100 @@
 """Integration analyzer - orchestrates full static analysis pipeline."""
 
+import ast
 from pathlib import Path
-from typing import Any
 
-from fasteranything.contracts import (
-    RequestEnvelope, StaticAnalysisResult, Obligation, CheckStatus
-)
+from fasteranything.contracts import CheckStatus, StaticAnalysisResult, compute_request_sha256
+from fasteranything.contracts.envelopes import StaticInput
+from fasteranything.contracts.models import Obligation
 
+from .analysis import PythonSemanticAnalyzer
 from .artifact_validator import ArtifactValidator
 from .wrapper_analyzer import WrapperAnalyzer
-from .analysis import PythonSemanticAnalyzer
+
+
+def artifact_digest(static_input: StaticInput) -> str:
+    """Digest that binds the result to the exact candidate artifact (protocol 0.1.0)."""
+    return compute_request_sha256(static_input.artifact.model_dump(mode="json"))
 
 
 class StaticAnalysisPipeline:
-    """Orchestrates the complete static analysis pipeline."""
+    """Orchestrates the complete static analysis pipeline.
+
+    Result semantics (matches fixtures/contracts/static.response.json):
+    - blocking_diagnostics: definite static failures -> status FAIL
+    - obligations: conditions handed to dynamic checks; they do NOT make the
+      required static checks incomplete -> status PASS
+    """
 
     def __init__(self, workspace: Path) -> None:
         self.workspace = workspace.resolve()
         self.diagnostics: list[str] = []
         self.obligations: list[Obligation] = []
+        self.notes: list[str] = []
 
-    def run(self, envelope: RequestEnvelope) -> StaticAnalysisResult:
-        """
-        Run full static analysis pipeline.
-
-        Steps:
-        1. Validate candidate artifacts (files exist, hashes match)
-        2. Analyze Python source for semantic issues
-        3. Analyze wrapper for correctness
-        4. Combine results and determine obligations
-        5. Build final StaticAnalysisResult
-        """
+    def run(self, static_input: StaticInput) -> StaticAnalysisResult:
         self.diagnostics.clear()
         self.obligations.clear()
+        self.notes.clear()
+        digest = artifact_digest(static_input)
+        candidate = static_input.artifact
+        contract = static_input.semantic_contract
 
-        request = envelope.request
-        payload = envelope.payload
-        candidate = payload.artifact
-        semantic_contract = payload.semantic_contract
-        source_manifest = payload.source_manifest
-
-        # Step 1: Validate artifacts
+        # Step 1: artifact integrity (paths, existence, SHA256)
         validator = ArtifactValidator(self.workspace)
-
-        # Get all snapshot file paths
-        all_snapshot_files = [
-            self.workspace / fd.path for fd in source_manifest.files
-        ]
-
-        if not validator.validate(candidate, all_snapshot_files):
+        if not validator.validate(candidate, []):
             self.diagnostics.extend(validator.get_errors())
-            return StaticAnalysisResult(
-                artifact_sha256=candidate.artifact_sha256,
-                required_checks_complete=False,
-                blocking_diagnostics=self.diagnostics,
-                obligations=[],
-            )
+            return self._result(digest, complete=False)
 
-        # Step 2: Analyze Python source
-        python_analyzer = PythonSemanticAnalyzer(semantic_contract)
-
-        # Read baseline Python source
-        baseline_file = None
-        for fd in source_manifest.files:
-            if fd.path.endswith(".py"):
-                baseline_file = self.workspace / fd.path
-                break
-
-        if not baseline_file:
+        # Step 2: baseline Python semantics
+        baseline = next(
+            (fd for fd in static_input.source_manifest.files if fd.path.endswith(".py")), None
+        )
+        if baseline is None:
             self.diagnostics.append("No Python source found in source manifest")
-            return StaticAnalysisResult(
-                artifact_sha256=candidate.artifact_sha256,
-                required_checks_complete=False,
-                blocking_diagnostics=self.diagnostics,
-                obligations=[],
-            )
-
+            return self._result(digest, complete=False)
         try:
-            source_code = baseline_file.read_text(encoding="utf-8")
-        except (IOError, UnicodeDecodeError) as e:
-            self.diagnostics.append(f"Failed to read source: {e}")
-            return StaticAnalysisResult(
-                artifact_sha256=candidate.artifact_sha256,
-                required_checks_complete=False,
-                blocking_diagnostics=self.diagnostics,
-                obligations=[],
-            )
+            source_code = (self.workspace / baseline.path).read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError) as exc:
+            self.diagnostics.append(f"Failed to read source: {exc}")
+            return self._result(digest, complete=False)
 
-        source_analysis = python_analyzer.analyze_source(source_code)
-
+        analyzer = PythonSemanticAnalyzer(contract)
+        source_analysis = analyzer.analyze_source(source_code)
         if source_analysis.get("has_error"):
-            self.diagnostics.append(source_analysis.get("error", "Unknown error"))
-            return StaticAnalysisResult(
-                artifact_sha256=candidate.artifact_sha256,
-                required_checks_complete=False,
-                blocking_diagnostics=self.diagnostics,
-                obligations=[],
-            )
+            self.diagnostics.append(str(source_analysis.get("error", "Unknown error")))
+            return self._result(digest, complete=False)
+        self.diagnostics.extend(analyzer.diagnostics)
 
-        # Step 3: Analyze wrapper
-        wrapper_analyzer = WrapperAnalyzer(semantic_contract)
-
-        wrapper_file = self.workspace / candidate.wrapper.path
+        # Step 3: wrapper (only when it is Python source; the wire format does not require it)
+        wrapper_code = (self.workspace / candidate.wrapper.path).read_text(
+            encoding="utf-8", errors="replace"
+        )
         try:
-            wrapper_code = wrapper_file.read_text(encoding="utf-8")
-        except (IOError, UnicodeDecodeError) as e:
-            self.diagnostics.append(f"Failed to read wrapper: {e}")
-            return StaticAnalysisResult(
-                artifact_sha256=candidate.artifact_sha256,
-                required_checks_complete=False,
-                blocking_diagnostics=self.diagnostics,
-                obligations=[],
-            )
-
-        wrapper_analysis = wrapper_analyzer.analyze(wrapper_code)
-
-        if not wrapper_analysis.get("valid"):
-            self.diagnostics.extend(wrapper_analysis.get("errors", []))
-            return StaticAnalysisResult(
-                artifact_sha256=candidate.artifact_sha256,
-                required_checks_complete=False,
-                blocking_diagnostics=self.diagnostics,
-                obligations=[],
-            )
-
-        # Step 4: Combine results and determine obligations
-        all_fallback = wrapper_analysis.get("all_fallback", False)
-
-        if all_fallback:
-            # All-fallback wrapper: required checks complete, but dynamic confirmation needed
-            self.obligations.extend(python_analyzer.obligations)
+            ast.parse(wrapper_code)
+        except SyntaxError:
+            self.notes.append("wrapper is not Python source; wrapper checks skipped")
         else:
-            # Normal wrapper: check semantic requirements
-            # If floor division is used with negative inputs, need dynamic check
-            floor_div_check = source_analysis.get("floor_division", {})
+            wrapper = WrapperAnalyzer(contract).analyze(wrapper_code)
+            if not wrapper.get("valid"):
+                self.diagnostics.extend(wrapper.get("errors", []))
 
-            if floor_div_check.get("truncation_risk"):
-                self.obligations.append(
-                    Obligation(
-                        obligation_id="negative-floor",
-                        description="Verify floor division matches Python semantics for negative inputs",
-                    )
-                )
+        # Step 4: delegated obligations, de-duplicated by ID
+        seen: set[str] = set()
+        for obligation in analyzer.obligations:
+            if obligation.obligation_id not in seen:
+                seen.add(obligation.obligation_id)
+                self.obligations.append(obligation)
 
-            # Check type policies
-            type_check = source_analysis.get("type_issues", {})
-            if not type_check.get("bool_int_policy_observed"):
-                self.obligations.append(
-                    Obligation(
-                        obligation_id="bool-int-distinction",
-                        description="Verify bool/int distinction is preserved",
-                    )
-                )
+        return self._result(digest, complete=True)
 
-            # Check mutation policies
-            mutation_check = source_analysis.get("mutations", {})
-            if not mutation_check.get("policy_compliant") and mutation_check.get("mutation_calls_found"):
-                self.diagnostics.append(
-                    "FAIL: Wrapper mutates input against mutation policy"
-                )
-
-        # Step 5: Determine status
-        required_checks_complete = len(self.diagnostics) == 0 and len(self.obligations) == 0
-
+    def _result(self, digest: str, *, complete: bool) -> StaticAnalysisResult:
         return StaticAnalysisResult(
-            artifact_sha256=candidate.artifact_sha256,
-            required_checks_complete=required_checks_complete,
-            blocking_diagnostics=self.diagnostics,
-            obligations=self.obligations,
+            artifact_sha256=digest,
+            required_checks_complete=complete and not self.diagnostics,
+            blocking_diagnostics=list(self.diagnostics),
+            obligations=list(self.obligations),
         )
 
     def get_status(self) -> CheckStatus:
-        """Determine overall check status."""
-        if self.diagnostics:
-            return CheckStatus.FAIL
-        elif self.obligations:
-            return CheckStatus.INDETERMINATE
-        else:
-            return CheckStatus.PASS
+        return CheckStatus.FAIL if self.diagnostics else CheckStatus.PASS

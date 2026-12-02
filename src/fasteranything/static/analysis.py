@@ -4,7 +4,8 @@ import ast
 from dataclasses import dataclass
 from typing import Any
 
-from fasteranything.contracts import SemanticContract, Obligation, StaticAnalysisResult
+from fasteranything.contracts import SemanticContract, StaticAnalysisResult
+from fasteranything.contracts.models import Obligation
 
 
 @dataclass
@@ -72,11 +73,20 @@ class PythonSemanticAnalyzer:
 
         truncation_risk = has_floor_div and negative_inputs
 
+        # Python // and % round toward -inf; C/Rust/Go integer division truncates toward 0.
+        # e.g. -3 // 2 == -2 in Python but -1 in C; -3 % 2 == 1 in Python but -1 in C.
         if truncation_risk:
             self.obligations.append(
                 Obligation(
                     obligation_id="negative-floor",
                     description="Check signed floor division matches Python semantics",
+                )
+            )
+        if has_negative_modulo and negative_inputs:
+            self.obligations.append(
+                Obligation(
+                    obligation_id="negative-modulo",
+                    description="Check signed modulo matches Python semantics",
                 )
             )
 
@@ -99,26 +109,44 @@ class PythonSemanticAnalyzer:
         }
 
     def _check_mutation(self, tree: ast.Module) -> dict[str, Any]:
-        """Check for input mutation issues."""
-        mutation_ok = self.contract.mutation_policy == "Leave the input list unchanged."
+        """Flag in-place mutation of a function parameter when the contract forbids it."""
+        forbids_mutation = "unchanged" in self.contract.mutation_policy.lower()
+        mutation_methods = {
+            "append", "extend", "insert", "remove", "pop", "clear", "sort", "reverse",
+        }
+        mutated: set[str] = set()
 
-        # Simple heuristic: check for list method calls that mutate
-        has_mutation_calls = False
-        mutation_methods = {"append", "extend", "insert", "remove", "pop", "clear", "sort", "reverse"}
+        for func in ast.walk(tree):
+            if not isinstance(func, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                continue
+            params = {a.arg for a in (*func.args.posonlyargs, *func.args.args, *func.args.kwonlyargs)}
+            for node in ast.walk(func):
+                target = None
+                if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
+                    if node.func.attr in mutation_methods:
+                        target = node.func.value
+                elif isinstance(node, (ast.Assign, ast.AugAssign, ast.Delete)):
+                    targets = node.targets if isinstance(node, (ast.Assign, ast.Delete)) else [node.target]
+                    for t in targets:
+                        if isinstance(t, ast.Subscript):
+                            target = t.value
+                if isinstance(target, ast.Name) and target.id in params:
+                    mutated.add(target.id)
 
-        for node in ast.walk(tree):
-            if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
-                if node.func.attr in mutation_methods:
-                    has_mutation_calls = True
-
+        if forbids_mutation and mutated:
+            self.diagnostics.append(
+                f"Input mutated in place against mutation policy: {', '.join(sorted(mutated))}"
+            )
         return {
-            "policy_compliant": mutation_ok,
-            "mutation_calls_found": has_mutation_calls,
+            "policy_forbids_mutation": forbids_mutation,
+            "mutated_parameters": sorted(mutated),
         }
 
     def build_result(self, artifact_sha256: str) -> StaticAnalysisResult:
         """Build final StaticAnalysisResult."""
-        required_checks_complete = len(self.obligations) == 0
+        # Obligations are delegated to dynamic checks; only blocking diagnostics make
+        # the required static checks incomplete.
+        required_checks_complete = not self.diagnostics
 
         return StaticAnalysisResult(
             artifact_sha256=artifact_sha256,
