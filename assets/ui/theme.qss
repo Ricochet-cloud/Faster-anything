@@ -1,0 +1,124 @@
+/* Faster-anything PySide6 UI Theme (token-aligned, DPI-scalable, keyboard-accessible) */
+
+QMainWindow, QWidget {
+    background-color: #f8fafc;
+    color: #0f172a;
+    font-family: "Malgun Gothic", "Segoe UI", "NanumGothic", sans-serif;
+    font-size: 9.5pt;
+}
+
+QFrame#fixtureBanner {
+    background-color: #b91c1c;
+    color: #ffffff;
+    border: none;
+    border-radius: 4px;
+    padding: 6px 10px;
+}
+
+QLabel#fixtureBannerLabel {
+    background-color: transparent;
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 9.5pt;
+}
+
+QFrame#summaryBar, QFrame#connectionBar, QGroupBox {
+    background-color: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+}
+
+QGroupBox {
+    margin-top: 10px;
+    padding-top: 10px;
+    font-weight: 600;
+}
+
+QGroupBox::title {
+    subcontrol-origin: margin;
+    left: 10px;
+    padding: 0 6px;
+    color: #1e293b;
+}
+
+QLabel#summaryOutcome {
+    font-size: 12pt;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 4px;
+    background-color: #f1f5f9;
+}
+
+QPushButton {
+    background-color: #ffffff;
+    color: #0f172a;
+    border: 1px solid #94a3b8;
+    border-radius: 4px;
+    padding: 5px 12px;
+    min-height: 24px;
+    font-weight: 600;
+}
+
+QPushButton#primaryButton {
+    background-color: #1d4ed8;
+    color: #ffffff;
+    border: 1px solid #1e40af;
+}
+
+QPushButton#primaryButton:hover {
+    background-color: #1e40af;
+}
+
+QPushButton:hover {
+    background-color: #e2e8f0;
+}
+
+QPushButton:disabled {
+    background-color: #f1f5f9;
+    color: #94a3b8;
+    border-color: #cbd5e1;
+}
+
+/* Explicit high-contrast keyboard focus rings */
+QPushButton:focus, QLineEdit:focus, QComboBox:focus, QTableWidget:focus, QPlainTextEdit:focus, QTabBar::tab:focus {
+    border: 2px solid #2563eb;
+    outline: none;
+}
+
+QLineEdit, QComboBox, QPlainTextEdit, QTableWidget {
+    background-color: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    padding: 3px 6px;
+}
+
+QHeaderView::section {
+    background-color: #f1f5f9;
+    color: #1e293b;
+    font-weight: 600;
+    border: 1px solid #cbd5e1;
+    padding: 4px 6px;
+}
+
+QTabWidget::pane {
+    border: 1px solid #cbd5e1;
+    background-color: #ffffff;
+    border-radius: 6px;
+}
+
+QTabBar::tab {
+    background-color: #e2e8f0;
+    color: #1e293b;
+    padding: 7px 14px;
+    margin-right: 4px;
+    border-top-left-radius: 5px;
+    border-top-right-radius: 5px;
+    font-weight: 600;
+}
+
+QTabBar::tab:selected {
+    background-color: #ffffff;
+    color: #1d4ed8;
+    border: 1px solid #cbd5e1;
+    border-bottom-color: #ffffff;
+}
