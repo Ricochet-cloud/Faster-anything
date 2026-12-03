@@ -100,7 +100,7 @@ class StaticAnalysisPipeline:
                 self.diagnostics.append("Wrapper implements all-fallback; no native optimization occurs")
 
         # Step 4: candidate source analysis (Rust, Go, C++)
-        candidate_issues = self._analyze_candidate_sources(candidate, contract)
+        self._analyze_candidate_sources(candidate, contract)
 
         # Step 5: delegated obligations, de-duplicated by ID
         seen: set[str] = set()
